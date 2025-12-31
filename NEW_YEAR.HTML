@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Feliz Año Nuevo</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(circle, #111, #000);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: gold;
+    font-family: 'Georgia', serif;
+    overflow: hidden;
+}
+
+/* CONTENEDOR */
+.scene {
+    text-align: center;
+    position: relative;
+    z-index: 3;
+}
+
+h1 {
+    font-size: 60px;
+    margin-bottom: 5px;
+    text-shadow: 0 0 12px gold;
+}
+
+#countdown {
+    font-size: 70px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 18px gold;
+}
+
+/* RELOJ */
+.clock {
+    width: 220px;
+    height: 220px;
+    border: 6px solid gold;
+    border-radius: 50%;
+    margin: 0 auto 25px;
+    position: relative;
+    box-shadow: 0 0 20px gold;
+}
+
+.hand {
+    width: 4px;
+    height: 90px;
+    background: gold;
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform-origin: bottom;
+    transform: translateX(-50%) rotate(0deg);
+    transition: transform 2s ease-in-out;
+}
+
+/* AÑO */
+.year {
+    font-size: 90px;
+    font-weight: bold;
+    position: relative;
+    height: 120px;
+}
+
+#y2025, #y2026 {
+    position: absolute;
+    width: 100%;
+    left: 0;
+}
+
+#y2026 {
+    opacity: 0;
+}
+
+/* LÁMPARA PIXAR */
+.lamp {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    background: #eee;
+    border-radius: 50%;
+    bottom: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 25px white;
+    animation: none;
+    z-index: 5;
+}
+
+.lamp::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 50px;
+    background: #ccc;
+    top: 60px;
+    left: 25px;
+}
+
+/* SALTO */
+@keyframes jump {
+    0%   { transform: translate(-50%, 0); }
+    50%  { transform: translate(-50%, -250px); }
+    100% { transform: translate(-50%, 0); }
+}
+
+/* APLASTAR */
+@keyframes squash {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.2, 0.6); }
+}
+
+/* COHETES */
+.rocket {
+    position: absolute;
+    bottom: 0;
+    width: 6px;
+    height: 28px;
+    background: white;
+    box-shadow: 0 0 15px white;
+    animation: launch 1s linear forwards;
+}
+
+@keyframes launch {
+    from { transform: translateY(0); }
+    to { transform: translateY(-650px); }
+}
+
+/* CHISPAS */
+.spark {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    animation: spark-fly 1.4s ease-out forwards;
+}
+
+@keyframes spark-fly {
+    from { opacity: 1; }
+    to {
+        transform: translate(var(--x), var(--y)) scale(0.1);
+        opacity: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="scene">
+    <h1>✨ Feliz Año Nuevo ✨</h1>
+    <div id="countdown">30</div>
+
+    <div class="clock">
+        <div class="hand" id="hand"></div>
+    </div>
+
+    <div class="year">
+        <div id="y2025">2025</div>
+        <div id="y2026">2026</div>
+    </div>
+</div>
+
+<div class="lamp" id="lamp"></div>
+
+<script>
+let timeLeft = 30;
+const countdown = document.getElementById("countdown");
+const lamp = document.getElementById("lamp");
+
+const timer = setInterval(() => {
+    countdown.textContent = timeLeft;
+    launchRocket();
+
+    if (timeLeft === 0) {
+        clearInterval(timer);
+
+        document.getElementById("hand").style.transform =
+            "translateX(-50%) rotate(360deg)";
+
+        massiveFinale();
+
+        setTimeout(() => {
+            lamp.style.animation = "jump 1.5s ease-in-out";
+        }, 2500);
+
+        setTimeout(() => {
+            document.getElementById("y2025").style.transform = "scale(0.8)";
+            document.getElementById("y2025").style.opacity = "0";
+            lamp.style.animation = "squash 0.3s forwards";
+        }, 3800);
+
+        setTimeout(() => {
+            document.getElementById("y2026").style.opacity = "1";
+        }, 4200);
+    }
+
+    timeLeft--;
+}, 1000);
+
+/* COHETES */
+function launchRocket() {
+    const rocket = document.createElement("div");
+    rocket.className = "rocket";
+    rocket.style.left = Math.random() * window.innerWidth + "px";
+    document.body.appendChild(rocket);
+
+    setTimeout(() => {
+        const r = rocket.getBoundingClientRect();
+        rocket.remove();
+        explode(r.left, r.top);
+    }, 1000);
+}
+
+/* EXPLOSIÓN */
+function explode(x, y) {
+    const colors = ['#FFD700', '#FF4D4D', '#4DFFFF', '#FFFFFF'];
+    for (let i = 0; i < 60; i++) {
+        const spark = document.createElement("div");
+        spark.className = "spark";
+        spark.style.left = x + "px";
+        spark.style.top = y + "px";
+        spark.style.background = colors[Math.floor(Math.random()*colors.length)];
+        spark.style.setProperty("--x", Math.cos(Math.random()*6.28)*220+"px");
+        spark.style.setProperty("--y", Math.sin(Math.random()*6.28)*220+"px");
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 1400);
+    }
+}
+
+/* FINAL MASIVO */
+function massiveFinale() {
+    let bursts = 0;
+    const finale = setInterval(() => {
+        for (let i = 0; i < 8; i++) launchRocket();
+        bursts++;
+        if (bursts > 10) clearInterval(finale);
+    }, 300);
+}
+</script>
+
+</body>
+</html>
